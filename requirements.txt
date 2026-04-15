@@ -1,0 +1,38 @@
+# Core ML
+torch>=2.2.0
+torch-geometric>=2.5.0
+torch-scatter
+torch-sparse
+
+# Chemistry
+rdkit>=2023.9.0
+deepchem>=2.7.0
+
+# Data
+numpy>=1.26.0
+pandas>=2.2.0
+scikit-learn>=1.4.0
+networkx>=3.2.0
+
+# Knowledge Graph
+neo4j>=5.17.0
+
+# RAG / LLM
+anthropic>=0.25.0
+sentence-transformers>=2.6.0
+faiss-cpu>=1.8.0
+
+# PubMed / Bio APIs
+biopython>=1.83
+requests>=2.31.0
+
+# Visualization & UI
+streamlit>=1.32.0
+plotly>=5.19.0
+py3Dmol>=2.1.0
+
+# Utilities
+python-dotenv>=1.0.0
+tqdm>=4.66.0
+loguru>=0.7.0
+pydantic>=2.6.0
