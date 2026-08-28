@@ -1,5 +1,13 @@
 # Drug Interaction Discovery Engine
 
+
+<!-- portfolio-showcase:start -->
+<p align="center">
+  <img src="docs/showcase.svg" alt="Biomedical Interaction Explorer synthetic product showcase" width="100%">
+</p>
+<p align="center"><sub><strong>Portfolio preview:</strong> all names, records, metrics, and scenarios shown above are synthetic. No real user or customer data is included.</sub></p>
+<!-- portfolio-showcase:end -->
+
 [![Python validation](https://github.com/akhil15123/drug-interaction-discovery/actions/workflows/ci.yml/badge.svg)](https://github.com/akhil15123/drug-interaction-discovery/actions/workflows/ci.yml)
 
 > **Research prototype only.** This project is not a validated medical device and must not be used to start, stop, or change medication. Verify evidence with a pharmacist or physician.
