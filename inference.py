@@ -87,7 +87,10 @@ def main():
         model.load_state_dict(ckpt["model_state"])
         logger.info(f"Loaded checkpoint: {args.checkpoint} (epoch {ckpt['epoch']}, AUROC={ckpt['auroc']:.4f})")
     else:
-        logger.warning("No checkpoint provided — using random weights (for demo only)")
+        raise SystemExit(
+            "A trained --checkpoint is required for predictions. "
+            "Use train.py first; random weights are not meaningful."
+        )
 
     # Resolve drugs
     id_a, name_a, smi_a = resolve_drug(args.drug_a, args.smiles_a)

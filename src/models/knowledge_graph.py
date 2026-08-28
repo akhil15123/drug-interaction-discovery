@@ -11,7 +11,6 @@ import networkx as nx
 import json
 from pathlib import Path
 from dataclasses import dataclass, field
-from typing import Optional
 from loguru import logger
 
 
@@ -93,12 +92,14 @@ class DrugKnowledgeGraph:
         one can slow the clearance of the other.
         """
         enzymes_a = {
-            e[1] for e in self.graph.out_edges(drug_a)
-            if self.graph.edges[e]["relation"] == "metabolized_by"
+            target
+            for _, target, data in self.graph.out_edges(drug_a, data=True)
+            if data.get("relation") == "metabolized_by"
         }
         enzymes_b = {
-            e[1] for e in self.graph.out_edges(drug_b)
-            if self.graph.edges[e]["relation"] == "metabolized_by"
+            target
+            for _, target, data in self.graph.out_edges(drug_b, data=True)
+            if data.get("relation") == "metabolized_by"
         }
         shared = enzymes_a & enzymes_b
         return [
@@ -109,7 +110,10 @@ class DrugKnowledgeGraph:
     def shortest_interaction_path(self, drug_a: str, drug_b: str, max_hops: int = 3) -> list:
         """Return the shortest path connecting two drugs in the KG."""
         try:
-            path = nx.shortest_path(self.graph.to_undirected(), drug_a, drug_b, cutoff=max_hops)
+            paths = nx.single_source_shortest_path(
+                self.graph.to_undirected(), drug_a, cutoff=max_hops
+            )
+            path = paths.get(drug_b, [])
             return [
                 {
                     "node_id": n,
@@ -118,8 +122,6 @@ class DrugKnowledgeGraph:
                 }
                 for n in path
             ]
-        except nx.NetworkXNoPath:
-            return []
         except nx.NodeNotFound:
             return []
 

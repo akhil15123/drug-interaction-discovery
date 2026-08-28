@@ -1,6 +1,10 @@
 # Drug Interaction Discovery Engine
 
-Predicts unknown drug-drug interactions using graph neural networks, a biomedical knowledge graph, and literature-grounded explanations via Claude.
+[![Python validation](https://github.com/akhil15123/drug-interaction-discovery/actions/workflows/ci.yml/badge.svg)](https://github.com/akhil15123/drug-interaction-discovery/actions/workflows/ci.yml)
+
+> **Research prototype only.** This project is not a validated medical device and must not be used to start, stop, or change medication. Verify evidence with a pharmacist or physician.
+
+Explores candidate drug-drug interactions using graph neural networks, a biomedical knowledge graph, and literature-grounded AI explanations.
 
 Built this because existing DDI checkers are either paywalled, outdated, or just return a flat "yes/no" with no reasoning. This one tells you *why* two drugs interact — which enzyme is involved, what the clinical risk is, and which papers back it up.
 
@@ -17,7 +21,7 @@ You give it two drugs. It:
 5. Searches PubMed, embeds the abstracts, retrieves the most relevant passages
 6. Sends all of that to Claude with a clinical pharmacology prompt and gets back a plain-english explanation with severity and recommended action
 
-The GNN and the LLM work together. The GNN catches structural patterns the model learned during training. The LLM grounds those predictions in actual evidence — so you're not just getting a probability score with no context.
+The GNN and the LLM work together. The GNN models structural patterns from training data, while the explanation layer summarizes retrieved evidence. Neither output is a clinical conclusion, and retrieved citations still require human verification.
 
 ---
 
@@ -108,16 +112,18 @@ On a halfway decent GPU, 100 epochs over ~10k pairs takes about 20 minutes. On C
 ## Running a prediction
 
 ```bash
-# by drug name (fetches SMILES from ChEMBL automatically)
-python inference.py --drug_a "Warfarin" --drug_b "Aspirin"
+# a trained checkpoint is intentionally required
+python inference.py --checkpoint checkpoints/best_model.pt \
+  --drug_a "Warfarin" --drug_b "Aspirin"
 
 # by SMILES directly (faster, no API call)
-python inference.py \
+python inference.py --checkpoint checkpoints/best_model.pt \
   --smiles_a "CC(=O)Oc1ccccc1C(=O)O" \
   --smiles_b "CN(C)C(=N)NC(=N)N"
 
-# skip the LLM explanation if you just want the score
-python inference.py --drug_a "Metformin" --drug_b "Ibuprofen" --no_explain
+# skip the LLM explanation if you just want the experimental score
+python inference.py --checkpoint checkpoints/best_model.pt \
+  --drug_a "Metformin" --drug_b "Ibuprofen" --no_explain
 
 # load a trained checkpoint
 python inference.py \
@@ -126,27 +132,7 @@ python inference.py \
   --drug_b "Aspirin"
 ```
 
-Sample output:
-
-```
-============================================================
-  Warfarin  ×  Aspirin
-============================================================
-  Interaction probability : 94.2%
-  Predicted interaction   : YES
-  Interaction type        : pharmacokinetic (81.3% confidence)
-
-  Severity: SEVERE
-
-  Explanation:
-  Aspirin inhibits CYP2C9, the primary enzyme responsible for warfarin
-  metabolism. Co-administration significantly raises warfarin plasma levels,
-  increasing bleeding risk. Aspirin also independently inhibits platelet
-  aggregation, compounding the anticoagulant effect. Avoid combination unless
-  benefits clearly outweigh risks; if used together, monitor INR closely and
-  consider warfarin dose reduction. (PMID: 12345678, 23456789)
-============================================================
-```
+The CLI refuses to emit a prediction without a trained checkpoint. This prevents random, untrained weights from being displayed as if they were meaningful biomedical evidence.
 
 ---
 

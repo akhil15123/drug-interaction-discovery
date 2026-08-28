@@ -12,7 +12,7 @@ from src.rag.pubmed import DrugInteractionRAG
 client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
 
 SYSTEM_PROMPT = """\
-You are a clinical pharmacology expert specializing in drug-drug interactions (DDIs).
+You summarize experimental drug-drug interaction (DDI) evidence for research use.
 You will be given:
   1. A predicted interaction between two drugs (with a confidence score)
   2. Evidence from a biomedical knowledge graph (shared targets, metabolic competition)
@@ -21,9 +21,11 @@ You will be given:
 Your task is to write a clear, evidence-based explanation of:
   - The predicted interaction and its likely mechanism
   - The clinical significance (severity: mild / moderate / severe)
-  - A recommended action (monitor, avoid combination, adjust dose, etc.)
+  - Questions a clinician or pharmacist should investigate next
 
-Be concise (3-5 sentences). Cite PubMed articles by their PMID where relevant.
+Do not diagnose, prescribe, recommend dose changes, or claim that model output is
+medical advice. Be concise (3-5 sentences). Cite only PMIDs present in the supplied
+context; never invent a citation.
 If the evidence is insufficient, say so clearly rather than speculating.
 """
 
@@ -80,7 +82,7 @@ Retrieved Literature:
 Please provide:
 1. A mechanistic explanation of the interaction
 2. Clinical severity (mild / moderate / severe / none)
-3. Recommended clinical action
+3. Questions for a qualified clinician or pharmacist
 4. Key PMIDs supporting your explanation
 """
 
@@ -96,7 +98,7 @@ Please provide:
 
     # Parse severity and action from response (simple heuristic)
     severity = "unknown"
-    action = "consult prescriber"
+    action = "consult a qualified clinician or pharmacist"
     for line in explanation_text.split("\n"):
         l = line.lower()
         if "severe" in l:
